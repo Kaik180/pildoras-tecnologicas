@@ -90,16 +90,27 @@ Por qué Rust: menos tiempo de arranque, menos memoria y un binario nativo sin r
 
 Pero no siempre compensa: Prisma hizo el camino inverso y volvió de Rust a TypeScript.
 
-## Truco extra: los tests como oráculo
+## Truco extra: gastar menos tokens con RTK (Rust Token Killer)
 
-Lo interesante de estos portes es el método, no Rust:
+Los tiers gratuitos tienen límites, así que conviene que cada token cuente.
+Gran parte de los tokens de un agente de código se va en **la salida de comandos**
+(`git status`, tests, builds) llena de ruido.
 
-1. Partes de un programa con buenos tests.
-2. Un agente de IA lo reescribe en otro lenguaje.
-3. Los mismos tests dicen si se comporta igual.
-4. Se migra por partes, no de golpe.
+- **RTK** es un proxy de línea de comandos, escrito en Rust, que filtra esa salida antes de que llegue al modelo.
+- Según el proyecto, ahorra entre el 60 % y el 90 % de tokens en comandos habituales (estimación suya, varía según el proyecto).
+- OmniRoute integra la misma idea en su pipeline de compresión: `RTK` y después `Caveman` (recorta la prosa).
 
-Sin tests no hay migración segura. Y el port de Copilot costó cientos de miles de dólares en tokens (~120 k$ según The Register): para proyectos de clase, OmniRoute permite experimentar gratis.
+```bash
+rtk init --global     # instala el hook para tu agente (p. ej. Claude Code)
+git status            # el hook lo convierte en: rtk git status
+rtk gain              # muestra cuántos tokens has ahorrado
+```
+
+Cuidado: `rtk` en crates.io también es otro proyecto (Rust Type Kit). Instálalo desde el
+repositorio oficial y comprueba que `rtk gain` funciona.
+
+Idea para cerrar: **más cuota gratis (OmniRoute) y menos consumo (RTK) = más trabajo con los mismos tokens**.
+Además, ambas piezas se apoyan en Rust: RTK está escrito en él y es un buen ejemplo de por qué se migra.
 
 ## Cheat sheet
 
@@ -114,6 +125,7 @@ curl localhost:20128/v1/models -H "Authorization: Bearer CLAVE"
 ## Fuentes
 
 - [OmniRoute (repositorio)](https://github.com/cheaper-inference/OmniRoute)
+- [RTK, Rust Token Killer (repositorio)](https://github.com/rtk-ai/rtk)
 - [GitHub Blog: Copilot runtime a Rust](https://github.blog/ai-and-ml/migrating-the-github-copilot-runtime-to-rust-using-copilot/)
 - [Bun in Rust](https://bun.com/blog/bun-in-rust)
 - [InfoQ: Bun, Zig a Rust](https://www.infoq.com/news/2026/09/bun-ai-rewrite-zig-rust-4-months/)
